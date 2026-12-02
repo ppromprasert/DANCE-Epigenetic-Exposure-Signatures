@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# DANCE MRS computation, extracted from original May 2026 workflow.
+# DANCE MRS computation, from original workflow.
 # Run in a fresh R session. Inputs remain outside the repository.
 suppressPackageStartupMessages(library(dplyr))
 args <- commandArgs(trailingOnly = TRUE)
@@ -47,7 +47,6 @@ meta <- read.csv(
 cat("Metadata dimensions:\n")
 print(dim(meta))
 
-# Based on your file
 id_col <- "sample_id"
 age_col <- "age_at_diagnosis"
 sex_col <- "Sex"
@@ -112,7 +111,6 @@ score_signature_file <- function(sig_file, beta_mat) {
     check.names = TRUE
   )
   
-  # Drop row-number column from GitHub file if present
   if ("X" %in% names(sig)) {
     sig <- sig[, names(sig) != "X", drop = FALSE]
   }
