@@ -1,0 +1,319 @@
+---
+title: "Supplementary:Epigenetic Exposure Signatures Distinguish Early-Onset from Later-Onset Colorectal Cancer in a Racially Diverse US Cohort: Findings from the Disparities and Cancer Epidemiology (DANCE) Study"
+author: "Authors"
+date: "07/10/2026"
+output:
+  word_document:
+    toc: true
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+
+
+# Data description 
+We used generalized additive model (GAM) to capture non-linear associations between the age of onset
+and MRS.
+
+```{r,include=FALSE }
+
+#load package
+options(qwraps2_markup = 'markdown') # default is latex
+library(readr)
+
+library(knitr)
+library(lattice)
+library(tidyverse)
+library(likert)
+library(MASS)
+library(psych)
+library(viridis)
+library(ggplot2)
+library(here)
+library(flextable)
+library(devtools)
+library(readxl)
+library(stringr)
+library(qwraps2)
+library(dplyr)
+library(rlist)
+library(plyr)
+library(tibble)
+library(ggpubr)
+
+library(summarytools)
+
+
+```
+ 
+
+```{r,include=FALSE}
+setwd("[INPUT LOCATION]")
+
+# 2026-Jan
+DANCE<-read.csv("DANCE_EOCRCexposome_analysis_dataset.csv",na.string="",header=T)
+ 
+DANCE2=DANCE[,c(157:216)]
+
+#DANCE2=DANCE2[, c(16:40)] # P1e5
+#DANCEDemo=DANCE[,c(37, 153:156,109,111,106)]
+DANCEDemo=DANCE[, c("State", "Race", "Age_Group", "Sex", "Site_Group", "MEII_value", "stage", "age_at_diagnosis", "ADI2015_NATRANK_final")]
+
+colnames(DANCE2)=sub("Comb", "", colnames(DANCE2))
+colnames(DANCE2)=sub("__", "_", colnames(DANCE2))
+
+
+Pestcide=DANCE2[, c(45, 32, 28,13, 16, 50, 51, 44, 20)]
+Pollutant=DANCE2[, c(38, 37, 10)]
+LSBC=DANCE2[, c(8, 2, 18, 14,15, 4, 52)]
+
+
+
+```
+
+## Pestcide : Generalized Additive Model (GAM)
+### Age of CRC onset vs MRS using GAM - By States (M:Detroit, Michigan, L:Louisiana)
+```{r echo=FALSE, fig.height=10, fig.width=10, message=FALSE, warning=FALSE, fig.width = 5.83, fig.height = 3.5}
+
+library(mgcv)
+library(sjPlot)
+library(ggeffects)
+
+y=DANCEDemo$age_at_diagnosis
+
+totset=as.data.frame(cbind(DANCEDemo, Pestcide))
+totset=cbind(totset,y)
+totset=totset[!(totset$stage=="Unknown"),]
+
+totsetM=totset 
+
+model1M <- gam(y~ s(F01_METOLACHLOR), data = totsetM, family = "gaussian")
+model2M <- gam(y~ s(P1E5_METOLACHLOR), data = totsetM, family = "gaussian")
+model3M <- gam(y~ s(P1E5_LINDANE), data = totsetM, family = "gaussian")
+model4M <- gam(y~ s(GW_PICLORAM), data = totsetM, family = "gaussian")
+model5M <- gam(y~ s(P1E5_A_2_4_D), data = totsetM, family = "gaussian")
+model6M <- gam(y~ s(F005_HEPTACHLOR), data = totsetM, family = "gaussian")
+model7M <- gam(y~ s(F005_MESOTRIONE), data = totsetM, family = "gaussian")
+model8M <- gam(y~ s(F01_MESOTRIONE), data = totsetM, family = "gaussian")
+model9M <- gam(y~ s(P1E5_ATRAZINE), data = totsetM, family = "gaussian")
+
+predictions1M <- ggpredict(model1M, terms = "F01_METOLACHLOR")
+predictions2M <- ggpredict(model2M, terms = "P1E5_METOLACHLOR")
+predictions3M <- ggpredict(model3M, terms = "P1E5_LINDANE")
+predictions4M <- ggpredict(model4M, terms = "GW_PICLORAM")
+predictions5M <- ggpredict(model5M, terms = "P1E5_A_2_4_D")
+predictions6M <- ggpredict(model6M, terms = "F005_HEPTACHLOR")
+predictions7M <- ggpredict(model7M, terms = "F005_MESOTRIONE")
+predictions8M <- ggpredict(model8M, terms = "F01_MESOTRIONE")
+predictions9M <- ggpredict(model9M, terms = "P1E5_ATRAZINE")
+
+p1M=plot(predictions1M) + 
+  labs(title = "Predicted Age at Diagnosis by F01_METOLACHLOR ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p1M
+
+
+
+p2M=plot(predictions2M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_METOLACHLOR", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p2M
+
+p3M=plot(predictions3M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_LINDANE", y = "Age at Diagnosis") +
+  theme_minimal()
+
+p3M
+ 
+
+
+p4M=plot(predictions4M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_PICLORAM", y = "Age at Diagnosis") +
+  theme_minimal()
+
+p4M
+ 
+
+p5M=plot(predictions5M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_A_2_4_D", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p5M
+ 
+
+p6M=plot(predictions6M) + 
+  labs(title = "Predicted Age at Diagnosis by F005_HEPTACHLOR ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p6M
+ 
+
+p7M=plot(predictions7M) + 
+  labs(title = "Predicted Age at Diagnosis by F005_MESOTRIONE ", y = "Age at Diagnosis") +
+  theme_minimal()
+
+p7M
+ 
+
+p8M=plot(predictions8M) + 
+  labs(title = "Predicted Age at Diagnosis by F01_MESOTRIONE ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p8M
+ 
+
+p9M=plot(predictions9M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_ATRAZINE ", y = "Age at Diagnosis") +
+  theme_minimal()
+
+
+p9M 
+ 
+
+```
+
+ 
+## Pollutant : Generalized Additive Model (GAM)
+```{r echo=FALSE, fig.height=10, fig.width=10, message=FALSE, warning=FALSE, fig.width = 5.83, fig.height = 3.5}
+ 
+y=DANCEDemo$age_at_diagnosis
+
+totset=as.data.frame(cbind(DANCEDemo, Pollutant))
+totset=cbind(totset,y)
+totset=totset[!(totset$stage=="Unknown"),]
+
+totsetM=totset 
+model1M <- gam(y~ s(P1E5_pm2_510), data = totsetM, family = "gaussian")
+model2M <- gam(y~ s(P1E5_pm2_5), data = totsetM, family = "gaussian")
+model3M <- gam(y~ s(GW_NO2), data = totsetM, family = "gaussian")
+ 
+
+
+
+
+predictions1M <- ggpredict(model1M, terms = "P1E5_pm2_510")
+predictions2M <- ggpredict(model2M, terms = "P1E5_pm2_5")
+predictions3M <- ggpredict(model3M, terms = "GW_NO2")
+  
+
+ 
+
+p1M=plot(predictions1M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_pm2_510 ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p1M
+
+
+p2M=plot(predictions2M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_pm2_5 ", y = "Age at Diagnosis") +
+  theme_minimal() 
+p2M
+
+
+p3M=plot(predictions3M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_NO2 ", y = "Age at Diagnosis") +
+  theme_minimal() 
+p3M
+ 
+
+```
+
+
+
+ 
+
+## Lifestyle and Body component : Generalized Additive Model (GAM)
+```{r echo=FALSE, fig.height=10, fig.width=10, message=FALSE, warning=FALSE, fig.width = 5.83, fig.height = 3.5}
+ 
+y=DANCEDemo$age_at_diagnosis
+
+totset=as.data.frame(cbind(DANCEDemo, LSBC))
+totset=cbind(totset,y)
+totset=totset[!(totset$stage=="Unknown"),]
+
+totsetM=totset 
+
+
+model1M <- gam(y~ s(GW_MDS), data = totsetM, family = "gaussian")
+model2M <- gam(y~ s(GW_AHEI), data = totsetM, family = "gaussian")
+model3M <- gam(y~ s(P1E5_AHEI), data = totsetM, family = "gaussian")
+model4M <- gam(y~ s(GW_smoking), data = totsetM, family = "gaussian")
+model5M <- gam(y~ s(GW_smoking_sm13), data = totsetM, family = "gaussian")
+model6M <- gam(y~ s(GW_BMI), data = totsetM, family = "gaussian")
+model7M <- gam(y~ s(F005_Obesity), data = totsetM, family = "gaussian")
+
+predictions1M <- ggpredict(model1M, terms = "GW_MDS")
+predictions2M <- ggpredict(model2M, terms = "GW_AHEI")
+predictions3M <- ggpredict(model3M, terms = "P1E5_AHEI")
+predictions4M <- ggpredict(model4M, terms = "GW_smoking")
+predictions5M <- ggpredict(model5M, terms = "GW_smoking_sm13")
+predictions6M <- ggpredict(model6M, terms = "GW_BMI")
+predictions7M <- ggpredict(model7M, terms = "F005_Obesity")
+
+ 
+ 
+
+ 
+
+p1M=plot(predictions1M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_MDS ", y = "Age at Diagnosis") +
+  theme_minimal()
+
+p1M
+
+
+
+p2M=plot(predictions2M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_AHEI ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+
+p2M 
+
+p3M=plot(predictions3M) + 
+  labs(title = "Predicted Age at Diagnosis by P1E5_AHEI ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p3M
+ 
+
+
+p4M=plot(predictions4M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_smoking ", y = "Age at Diagnosis") +
+  theme_minimal()
+ 
+p4M
+ 
+
+p5M=plot(predictions5M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_smoking_sm13 ", y = "Age at Diagnosis") +
+  theme_minimal() 
+p5M
+ 
+
+p6M=plot(predictions6M) + 
+  labs(title = "Predicted Age at Diagnosis by GW_BMI ", y = "Age at Diagnosis") +
+  theme_minimal() 
+
+p6M
+ 
+
+
+p7M=plot(predictions7M) + 
+  labs(title = "Predicted Age at Diagnosis by F005_Obesity ", y = "Age at Diagnosis") +
+  theme_minimal() 
+p7M
+ 
+
+
+```
+
+
+
+
+
+
