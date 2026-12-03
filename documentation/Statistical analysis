@@ -12,4 +12,3 @@ Due to multiple comparisons, we used Benjamini-Hochberg correction for 10% and 2
 Spearman correlations were used to assess the relationship between epigenetic exposure signatures and observed individual- and area-level exposures. Correlational analyses were split by environmental vs lifestyle/body composition domains. See "Correlations.sas" in SAS code subfolder and "Fig 4. MRS x exposures heatmap.R" in R code subfolder.
 
 Statistical analyses were conducted using SAS 9.4 (Cary, NC); DNA methylation processing, MRS computation, and figure generation were performed using R version 4.5.3. 
-
