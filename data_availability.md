@@ -1,2 +1,2 @@
 # Data availability
-Pending study-team and journal approval. Reviewer-only access instructions must be supplied separately; do not commit patient data, credentials, or access tokens.
+DANCE data cannot be shared publicly due to participant privacy and consent restrictions. The data will be shared on reasonable request to the corresponding authors, subject to a data use agreement and institutional ethics approval.
